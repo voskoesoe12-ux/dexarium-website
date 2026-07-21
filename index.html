@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dexarium — Het huis van je verzameling</title>
+<meta name="description" content="Verzamel Pokémon, Yu-Gi-Oh!, Magic, Lorcana, One Piece en meer. Complete set-dexen, marktwaarde en 100% privacy. Geen account, geen abonnement.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2312131F'/><rect x='30' y='22' width='40' height='56' rx='6' fill='%238B7CF6'/><rect x='36' y='30' width='28' height='28' rx='4' fill='%23E3B341'/></svg>">
+<style>
+  :root {
+    --bg: #12131F;
+    --card: #1B1D2C;
+    --card-hi: #23263A;
+    --primary: #8B7CF6;
+    --primary-dark: #6C5CE0;
+    --accent: #E3B341;
+    --text: #F2F1F8;
+    --muted: #8E8FA3;
+    --border: #2C2F45;
+    --success: #4CC38A;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+  .blob {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.13;
+    pointer-events: none;
+    z-index: 0;
+  }
+  #blob1 { width: 60vw; height: 60vw; background: var(--primary); top: -20vw; right: -20vw; animation: drift1 16s ease-in-out infinite alternate; }
+  #blob2 { width: 50vw; height: 50vw; background: var(--accent); bottom: -18vw; left: -15vw; animation: drift2 21s ease-in-out infinite alternate; }
+  @keyframes drift1 { from { transform: translate(0,0) scale(1); } to { transform: translate(-8vw, 6vw) scale(1.2); } }
+  @keyframes drift2 { from { transform: translate(0,0) scale(1.1); } to { transform: translate(6vw, -5vw) scale(0.95); } }
+
+  header {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px clamp(20px, 5vw, 64px);
+    background: rgba(18, 19, 31, 0.82);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; letter-spacing: 0.3px; }
+  .logo-mark { width: 30px; height: 30px; border-radius: 8px; background: var(--card-hi); position: relative; overflow: hidden; }
+  .logo-mark::after { content: ''; position: absolute; inset: 5px 8px; border-radius: 4px; background: linear-gradient(140deg, var(--primary) 55%, var(--accent) 55%); }
+  nav a { color: var(--muted); text-decoration: none; margin-left: clamp(12px, 2.5vw, 28px); font-size: 15px; transition: color .2s; }
+  nav a:hover { color: var(--text); }
+  nav a.cta { color: var(--bg); background: var(--accent); padding: 8px 16px; border-radius: 10px; font-weight: 700; }
+
+  main { position: relative; z-index: 1; }
+  section { padding: clamp(56px, 9vw, 110px) clamp(20px, 6vw, 72px); max-width: 1180px; margin: 0 auto; }
+
+  .hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(24px, 5vw, 72px); align-items: center; min-height: 78vh; }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; text-align: center; } .hero-visual { order: -1; } }
+  .hero h1 { font-size: clamp(34px, 5.2vw, 60px); line-height: 1.12; font-weight: 800; letter-spacing: -0.5px; }
+  .hero h1 em { font-style: normal; background: linear-gradient(100deg, var(--primary), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p.sub { color: var(--muted); font-size: clamp(16px, 1.6vw, 19px); margin: 22px 0 30px; max-width: 54ch; }
+  .badges { display: flex; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 860px) { .badges { justify-content: center; } }
+  .store-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    border: 1px solid var(--border); background: var(--card);
+    color: var(--text); text-decoration: none;
+    padding: 12px 20px; border-radius: 14px; font-size: 15px; font-weight: 600;
+    transition: transform .2s, border-color .2s;
+  }
+  .store-badge:hover { transform: translateY(-2px); border-color: var(--primary); }
+  .store-badge span.soon { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+  .hero-stats { display: flex; gap: 22px; margin-top: 34px; flex-wrap: wrap; }
+  @media (max-width: 860px) { .hero-stats { justify-content: center; } }
+  .stat b { font-size: 22px; display: block; color: var(--accent); }
+  .stat span { color: var(--muted); font-size: 13px; }
+
+  .scene { perspective: 1100px; display: flex; justify-content: center; }
+  #holo-card {
+    width: min(300px, 68vw); aspect-ratio: 3 / 4;
+    border-radius: 20px; position: relative;
+    background: linear-gradient(160deg, #262a45, #171927);
+    border: 1px solid var(--border);
+    transform-style: preserve-3d;
+    transition: transform .12s ease-out;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.55);
+    overflow: hidden; cursor: pointer;
+  }
+  #holo-card .art {
+    position: absolute; inset: 12% 10% 32% 10%;
+    border-radius: 12px;
+    background:
+      radial-gradient(circle at 30% 25%, rgba(139,124,246,0.75), transparent 55%),
+      radial-gradient(circle at 72% 70%, rgba(227,179,65,0.65), transparent 50%),
+      linear-gradient(150deg, #2c3052, #191b2b);
+    transform: translateZ(30px);
+  }
+  #holo-card .nr { position: absolute; top: 4.5%; left: 8%; font-size: 13px; font-weight: 700; color: var(--muted); transform: translateZ(40px); }
+  #holo-card .badge { position: absolute; top: 4%; right: 7%; font-size: 11px; font-weight: 800; background: var(--accent); color: var(--bg); padding: 3px 10px; border-radius: 8px; transform: translateZ(40px); }
+  #holo-card .naam { position: absolute; bottom: 19%; left: 9%; font-weight: 800; font-size: 20px; transform: translateZ(36px); }
+  #holo-card .meta { position: absolute; bottom: 8.5%; left: 9%; right: 9%; display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; transform: translateZ(36px); }
+  #holo-card .meta b { color: var(--success); }
+  #shine {
+    position: absolute; inset: -70%;
+    background: linear-gradient(115deg, transparent 36%, rgba(255,140,200,0.16) 45%, rgba(255,255,255,0.34) 50%, rgba(120,240,255,0.16) 55%, transparent 64%);
+    mix-blend-mode: screen; pointer-events: none;
+  }
+  .card-shadow { width: 60%; height: 24px; margin: 26px auto 0; background: radial-gradient(ellipse, rgba(0,0,0,0.5), transparent 70%); border-radius: 50%; }
+  .hint { text-align: center; color: var(--muted); font-size: 13px; margin-top: 10px; }
+
+  h2 { font-size: clamp(26px, 3.4vw, 40px); font-weight: 800; letter-spacing: -0.4px; margin-bottom: 12px; }
+  .sectie-sub { color: var(--muted); max-width: 62ch; margin-bottom: 42px; }
+  .center { text-align: center; } .center .sectie-sub { margin-left: auto; margin-right: auto; }
+
+  .dex-demo { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 14px; max-width: 760px; margin: 0 auto; }
+  .mini-kaart {
+    aspect-ratio: 3/4; border-radius: 12px; position: relative;
+    border: 1px dashed var(--border); background: var(--card);
+    opacity: .45; transition: all .5s ease; transform: translateY(14px);
+  }
+  .mini-kaart.zichtbaar { transform: translateY(0); }
+  .mini-kaart .dot { position: absolute; top: 8px; right: 8px; width: 7px; height: 7px; border-radius: 50%; }
+  .mini-kaart .cirkel { position: absolute; inset: 30% 32% 42% 32%; border: 2px solid var(--border); border-radius: 50%; opacity: .7; }
+  .mini-kaart .lijn { position: absolute; bottom: 16px; left: 12px; right: 30%; height: 5px; border-radius: 3px; background: var(--card-hi); }
+  .mini-kaart.aan {
+    opacity: 1; border-style: solid; border-color: var(--primary);
+    background: linear-gradient(150deg, #2b2f52, #1c1e30);
+    box-shadow: 0 8px 30px rgba(139,124,246,0.28);
+  }
+  .mini-kaart.aan .cirkel { border-color: var(--accent); background: radial-gradient(circle, rgba(227,179,65,.35), transparent 65%); }
+  .voortgang { max-width: 760px; margin: 26px auto 0; }
+  .voortgang .balk { height: 8px; border-radius: 4px; background: var(--card); overflow: hidden; }
+  .voortgang .vulling { height: 100%; width: 0%; border-radius: 4px; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 1.4s cubic-bezier(.2,.8,.2,1); }
+  .voortgang .label { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; margin-top: 8px; }
+
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+  .feature {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 26px; transition: transform .25s ease, border-color .25s ease;
+    opacity: 0; transform: translateY(24px);
+  }
+  .feature.zichtbaar { opacity: 1; transform: translateY(0); }
+  .feature:hover { transform: translateY(-4px); border-color: var(--primary); }
+  .feature .icoon { font-size: 30px; }
+  .feature h3 { margin: 12px 0 6px; font-size: 18px; }
+  .feature p { color: var(--muted); font-size: 14.5px; }
+
+  .dexen { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .dex-chip {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 999px; padding: 10px 20px; font-weight: 600; font-size: 15px;
+  }
+  .dex-chip small { color: var(--muted); font-weight: 400; }
+  .dex-chip.soon { opacity: .55; }
+
+  .privacy-band {
+    background: linear-gradient(140deg, rgba(139,124,246,0.12), rgba(227,179,65,0.08));
+    border: 1px solid var(--border); border-radius: 24px;
+    padding: clamp(28px, 5vw, 56px); text-align: center;
+  }
+  .privacy-band .regels { display: flex; gap: clamp(14px, 4vw, 44px); justify-content: center; flex-wrap: wrap; margin-top: 26px; }
+  .regel { font-size: 15px; font-weight: 600; }
+  .regel::before { content: '✓  '; color: var(--success); }
+
+  .prijs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; max-width: 720px; margin: 0 auto; }
+  .prijs-kaart { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 30px; }
+  .prijs-kaart.pro { border-color: var(--accent); position: relative; }
+  .prijs-kaart.pro::before { content: 'EENMALIG — GEEN ABONNEMENT'; position: absolute; top: -11px; left: 50%; transform: translateX(-50%); background: var(--accent); color: var(--bg); font-size: 10.5px; font-weight: 800; letter-spacing: .6px; padding: 4px 12px; border-radius: 8px; white-space: nowrap; }
+  .prijs { font-size: 38px; font-weight: 800; margin: 8px 0 2px; }
+  .prijs small { font-size: 14px; color: var(--muted); font-weight: 400; }
+  .prijs-kaart ul { list-style: none; margin-top: 18px; }
+  .prijs-kaart li { padding: 7px 0; color: var(--muted); font-size: 14.5px; border-bottom: 1px solid var(--border); }
+  .prijs-kaart li:last-child { border-bottom: none; }
+  .prijs-kaart li::before { content: '✓  '; color: var(--success); }
+  .prijs-kaart.pro li::before { color: var(--accent); }
+
+  footer { border-top: 1px solid var(--border); padding: 34px clamp(20px, 6vw, 72px); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 14px; position: relative; z-index: 1; }
+  footer a { color: var(--muted); }
+  footer a:hover { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="blob" id="blob1"></div>
+<div class="blob" id="blob2"></div>
+
+<header>
+  <div class="logo"><div class="logo-mark"></div>Dexarium</div>
+  <nav>
+    <a href="#dex">De dex</a>
+    <a href="#features">Functies</a>
+    <a href="#prijs">Prijs</a>
+    <a href="#download" class="cta">Download</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="download">
+    <div>
+      <h1>Jouw verzameling verdient een <em>thuis</em>.</h1>
+      <p class="sub">Dexarium geeft je het Pokédex-gevoel voor ál je verzamelingen: complete setlijsten waarin vage kaarten oplichten zodra jij ze toevoegt — met je eigen foto, conditie en marktwaarde. En alles blijft op jouw toestel.</p>
+      <div class="badges">
+        <a class="store-badge" href="#"> App Store <span class="soon">binnenkort</span></a>
+        <a class="store-badge" href="#">▶ Google Play <span class="soon">binnenkort</span></a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>5</b><span>kaartspel-dexen</span></div>
+        <div class="stat"><b>1.400+</b><span>complete sets</span></div>
+        <div class="stat"><b>100%</b><span>privé &amp; offline</span></div>
+        <div class="stat"><b>€ 0</b><span>per maand</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="scene">
+        <div id="holo-card">
+          <div id="shine"></div>
+          <div class="art"></div>
+          <div class="nr">#7 · 151</div>
+          <div class="badge">PSA 9</div>
+          <div class="naam">Squirtle</div>
+          <div class="meta"><span>Holo ✨</span><b>€ 38,00</b></div>
+        </div>
+      </div>
+      <div class="card-shadow"></div>
+      <p class="hint">Beweeg over de kaart — in de app kantelt hij mee met je telefoon</p>
+    </div>
+  </section>
+
+  <section id="dex" class="center">
+    <h2>Zie je set <em style="font-style:normal;color:var(--accent)">vollopen</em>.</h2>
+    <p class="sectie-sub">Elke set is een dex: alle kaarten staan er al als vage silhouetten, met zeldzaamheidskleuren. Voeg jouw exemplaar toe — mét foto, conditie en varianten (normaal, holo, reverse) — en de kaart licht op.</p>
+    <div class="dex-demo" id="dex-demo"></div>
+    <div class="voortgang">
+      <div class="balk"><div class="vulling" id="vulling"></div></div>
+      <div class="label"><span id="dex-teller">0 van 12 kaarten</span><span id="dex-pct">0%</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="center"><h2>Alles wat een verzamelaar nodig heeft.</h2>
+    <p class="sectie-sub" style="margin-left:auto;margin-right:auto;">Geen speelgoed-app, geen beleggersterminal — precies het gereedschap dat je écht gebruikt.</p></div>
+    <div class="features">
+      <div class="feature"><div class="icoon">🎴</div><h3>Vijf complete dexen</h3><p>Pokémon, Yu-Gi-Oh!, Magic: The Gathering, Disney Lorcana en One Piece — ruim 1.400 sets, volledig ingebouwd. Werkt ook offline.</p></div>
+      <div class="feature"><div class="icoon">💰</div><h3>Marktwaarde</h3><p>Actuele Cardmarket- en TCGplayer-prijzen per kaart, variant-bewust: een holo toont de holo-prijs. Eén tik en de waarde staat in je collectie.</p></div>
+      <div class="feature"><div class="icoon">✨</div><h3>Holo in 3D</h3><p>Kantel je telefoon en je kaart draait mee, met een holografische glans. Pak 'm vast, draai 'm rond — net echt.</p></div>
+      <div class="feature"><div class="icoon">🗂️</div><h3>13 categorieën</h3><p>Ook Lego, munten, postzegels, comics, games, Funko en vinyl. Kies wat jij verzamelt — de rest verdwijnt uit beeld.</p></div>
+      <div class="feature"><div class="icoon">📊</div><h3>Waarde &amp; winst</h3><p>Totale collectiewaarde, winst t.o.v. aankoop en je topstukken. Wishlist en dubbelen voor het ruilen erbij.</p></div>
+      <div class="feature"><div class="icoon">💾</div><h3>Backup die alles bevat</h3><p>Eén bestand met je hele collectie inclusief foto's. Nieuw toestel? Importeren en alles staat er weer. Plus CSV-export voor Excel.</p></div>
+    </div>
+  </section>
+
+  <section class="center">
+    <h2>De dexen</h2>
+    <p class="sectie-sub" style="margin-left:auto;margin-right:auto;">Complete checklists, gebouwd op open databronnen — en er komen er meer.</p>
+    <div class="dexen">
+      <div class="dex-chip">🎴 Pokémon <small>174 sets</small></div>
+      <div class="dex-chip">🐉 Yu-Gi-Oh! <small>1.000+ sets</small></div>
+      <div class="dex-chip">🔮 Magic: The Gathering <small>400+ sets</small></div>
+      <div class="dex-chip">🏰 Disney Lorcana <small>20 sets</small></div>
+      <div class="dex-chip">🏴‍☠️ One Piece TCG <small>21 sets</small></div>
+      <div class="dex-chip soon">🧱 Lego <small>in ontwikkeling</small></div>
+      <div class="dex-chip soon">🎵 Vinyl <small>in ontwikkeling</small></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="privacy-band">
+      <h2>Van jou. Op jouw toestel. <em style="font-style:normal;color:var(--primary)">Punt.</em></h2>
+      <p class="sectie-sub" style="margin:0 auto;">Dexarium heeft geen account, geen cloud en geen tracking. Je collectie — wat je hebt, wat het waard is — is niemands zaak behalve die van jou.</p>
+      <div class="regels">
+        <span class="regel">Geen account</span>
+        <span class="regel">Geen abonnement</span>
+        <span class="regel">Geen tracking</span>
+        <span class="regel">Werkt offline</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="prijs" class="center">
+    <h2>Eén prijs. Voor altijd.</h2>
+    <p class="sectie-sub" style="margin-left:auto;margin-right:auto;">Andere verzamel-apps vragen tot € 60 per jaar. Dexarium betaal je één keer — omdat een app zonder servers jou ook niks per maand hoort te kosten.</p>
+    <div class="prijs-grid">
+      <div class="prijs-kaart">
+        <h3>Gratis</h3>
+        <div class="prijs">€ 0</div>
+        <ul>
+          <li>2 categorieën naar keuze</li>
+          <li>50 objecten</li>
+          <li>Alle dexen bladeren</li>
+          <li>1 foto per object</li>
+        </ul>
+      </div>
+      <div class="prijs-kaart pro">
+        <h3 style="color:var(--accent)">Pro</h3>
+        <div class="prijs">€ 12,99 <small>eenmalig</small></div>
+        <ul>
+          <li>Alle 13 categorieën, onbeperkt objecten</li>
+          <li>Marktwaarde per kaart</li>
+          <li>Meerdere foto's per object</li>
+          <li>Backup met foto's + CSV-export</li>
+          <li>Alle toekomstige updates</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 Vosko-apps · KvK 42105371 · Dexarium is niet geaffilieerd met de genoemde kaartspellen of hun uitgevers.</span>
+  <span><a href="privacy.html">Privacy</a> · <a href="mailto:info@dexarium.com">Contact</a></span>
+</footer>
+
+<script>
+  // 3D holo-kaart: kantelt mee met de muis, glans glijdt over de kaart
+  const kaart = document.getElementById('holo-card');
+  const shine = document.getElementById('shine');
+  const scene = kaart.closest('.scene');
+  let idleT = 0, actief = false;
+
+  function kantel(x, y) {
+    const rx = (0.5 - y) * 22, ry = (x - 0.5) * 26;
+    kaart.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) scale(1.03)`;
+    shine.style.transform = `translate(${((x - 0.5) * 70).toFixed(0)}%, ${((y - 0.5) * 70).toFixed(0)}%)`;
+  }
+  scene.addEventListener('mousemove', (e) => {
+    actief = true;
+    const r = kaart.getBoundingClientRect();
+    kantel((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+  });
+  scene.addEventListener('mouseleave', () => { actief = false; });
+  scene.addEventListener('touchmove', (e) => {
+    actief = true;
+    const t = e.touches[0], r = kaart.getBoundingClientRect();
+    kantel((t.clientX - r.left) / r.width, (t.clientY - r.top) / r.height);
+    e.preventDefault();
+  }, { passive: false });
+  scene.addEventListener('touchend', () => { actief = false; });
+  (function idle() {
+    if (!actief) {
+      idleT += 0.012;
+      kantel(0.5 + Math.sin(idleT) * 0.22, 0.5 + Math.cos(idleT * 0.8) * 0.14);
+    }
+    requestAnimationFrame(idle);
+  })();
+
+  // Dex-demo: kaarten verschijnen en lichten één voor één op bij scroll
+  const demo = document.getElementById('dex-demo');
+  const rarities = ['#6B6E85','#4CC38A','#6B6E85','#5AA7E8','#6B6E85','#8B7CF6','#6B6E85','#4CC38A','#5AA7E8','#6B6E85','#E3B341','#8B7CF6'];
+  const oplichtVolgorde = [0, 3, 5, 1, 8, 10, 6];
+  for (let i = 0; i < 12; i++) {
+    const el = document.createElement('div');
+    el.className = 'mini-kaart';
+    el.innerHTML = `<div class="dot" style="background:${rarities[i]}"></div><div class="cirkel"></div><div class="lijn"></div>`;
+    demo.appendChild(el);
+  }
+  let demoGestart = false;
+  new IntersectionObserver((entries) => {
+    if (!entries[0].isIntersecting || demoGestart) return;
+    demoGestart = true;
+    const kaarten = [...demo.children];
+    kaarten.forEach((k, i) => setTimeout(() => k.classList.add('zichtbaar'), i * 60));
+    oplichtVolgorde.forEach((idx, i) => {
+      setTimeout(() => {
+        kaarten[idx].classList.add('aan');
+        const n = i + 1;
+        document.getElementById('dex-teller').textContent = `${n} van 12 kaarten`;
+        document.getElementById('dex-pct').textContent = `${Math.round(n / 12 * 100)}%`;
+        document.getElementById('vulling').style.width = `${n / 12 * 100}%`;
+      }, 900 + i * 420);
+    });
+  }, { threshold: 0.4 }).observe(demo);
+
+  // Features: subtiel binnenvliegen
+  const featureObserver = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add('zichtbaar'); });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.feature').forEach((f, i) => {
+    f.style.transitionDelay = `${(i % 3) * 90}ms`;
+    f.style.transition = 'opacity .5s ease, transform .5s ease, border-color .25s ease';
+    featureObserver.observe(f);
+  });
+</script>
+</body>
+</html>
