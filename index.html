@@ -219,15 +219,15 @@
       <div class="scene">
         <div id="holo-card">
           <div id="shine"></div>
-          <div class="art"></div>
-          <div class="nr">#7 · 151</div>
-          <div class="badge">PSA 9</div>
-          <div class="naam">Squirtle</div>
-          <div class="meta"><span>Holo ✨</span><b>€ 38,00</b></div>
+          <div class="art" id="kaart-art"></div>
+          <div class="nr" id="kaart-nr">#7 · 151</div>
+          <div class="badge" id="kaart-badge">PSA 9</div>
+          <div class="naam" id="kaart-naam">Squirtle</div>
+          <div class="meta"><span id="kaart-variant">Holo ✨</span><b id="kaart-waarde">€ 38,00</b></div>
         </div>
       </div>
       <div class="card-shadow"></div>
-      <p class="hint">Beweeg over de kaart — in de app kantelt hij mee met je telefoon</p>
+      <p class="hint">Klik op de kaart voor het volgende spel — in de app kantelt hij mee met je telefoon</p>
     </div>
   </section>
 
@@ -347,6 +347,40 @@
     }
     requestAnimationFrame(idle);
   })();
+
+  // De hero-kaart rouleert door alle vijf de spellen
+  const HERO_KAARTEN = [
+    { nr: '#7 · Pokémon — 151', badge: 'PSA 9', naam: 'Squirtle', variant: 'Holo ✨', waarde: '€ 38,00',
+      art: 'radial-gradient(circle at 30% 25%, rgba(139,124,246,0.75), transparent 55%), radial-gradient(circle at 72% 70%, rgba(227,179,65,0.65), transparent 50%), linear-gradient(150deg, #2c3052, #191b2b)' },
+    { nr: 'LOB-001 · Yu-Gi-Oh!', badge: '1st Ed', naam: 'Blue-Eyes White Dragon', variant: 'Ultra Rare', waarde: '€ 4.850',
+      art: 'radial-gradient(circle at 35% 30%, rgba(111,183,232,0.8), transparent 55%), radial-gradient(circle at 70% 72%, rgba(255,255,255,0.35), transparent 50%), linear-gradient(150deg, #24365c, #141b2e)' },
+    { nr: '#232 · Magic — Alpha', badge: 'BGS 8.5', naam: 'Black Lotus', variant: 'Vintage', waarde: '€ 28.000',
+      art: 'radial-gradient(circle at 32% 28%, rgba(122,203,143,0.7), transparent 55%), radial-gradient(circle at 70% 70%, rgba(232,135,74,0.55), transparent 50%), linear-gradient(150deg, #24402e, #131c15)' },
+    { nr: '#207 · Lorcana — TFC', badge: 'NM', naam: 'Elsa — Spirit of Winter', variant: 'Enchanted ✨', waarde: '€ 890',
+      art: 'radial-gradient(circle at 30% 25%, rgba(111,183,232,0.85), transparent 55%), radial-gradient(circle at 72% 68%, rgba(200,143,214,0.55), transparent 50%), linear-gradient(150deg, #1f3a52, #131a2b)' },
+    { nr: 'OP01-025 · One Piece', badge: 'PSA 10', naam: 'Roronoa Zoro', variant: 'Super Rare', waarde: '€ 145',
+      art: 'radial-gradient(circle at 32% 28%, rgba(224,90,109,0.75), transparent 55%), radial-gradient(circle at 70% 72%, rgba(227,179,65,0.5), transparent 50%), linear-gradient(150deg, #472430, #1c1218)' },
+  ];
+  let heroIndex = 0;
+  function toonHeroKaart(i) {
+    const k = HERO_KAARTEN[i];
+    document.getElementById('kaart-nr').textContent = k.nr;
+    document.getElementById('kaart-badge').textContent = k.badge;
+    document.getElementById('kaart-naam').textContent = k.naam;
+    document.getElementById('kaart-variant').textContent = k.variant;
+    document.getElementById('kaart-waarde').textContent = k.waarde;
+    document.getElementById('kaart-art').style.background = k.art;
+  }
+  kaart.addEventListener('click', () => {
+    heroIndex = (heroIndex + 1) % HERO_KAARTEN.length;
+    toonHeroKaart(heroIndex);
+  });
+  setInterval(() => {
+    if (!actief) {
+      heroIndex = (heroIndex + 1) % HERO_KAARTEN.length;
+      toonHeroKaart(heroIndex);
+    }
+  }, 5000);
 
   // Dex-demo: kaarten verschijnen en lichten één voor één op bij scroll
   const demo = document.getElementById('dex-demo');
