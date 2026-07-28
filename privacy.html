@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Privacyverklaring — Dexarium</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2312131F'/><rect x='30' y='22' width='40' height='56' rx='6' fill='%238B7CF6'/><rect x='36' y='30' width='28' height='28' rx='4' fill='%23E3B341'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230A0A0D'/><rect x='30' y='22' width='40' height='56' rx='6' fill='%237C5CFF'/><rect x='36' y='30' width='28' height='28' rx='4' fill='%23E3B341'/></svg>">
 <style>
-  :root { --bg:#12131F; --card:#1B1D2C; --primary:#8B7CF6; --accent:#E3B341; --text:#F2F1F8; --muted:#8E8FA3; --border:#2C2F45; }
+  :root { --bg:#0A0A0D; --card:#141418; --primary:#7C5CFF; --accent:#E3B341; --text:#F4F3F8; --muted:#9898A4; --border:#26262E; }
   * { margin:0; padding:0; box-sizing:border-box; }
   body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; line-height:1.7; }
   main { max-width:760px; margin:0 auto; padding:48px 24px 80px; }
@@ -27,32 +27,43 @@
 <main>
   <a class="terug" href="index.html">← dexarium.com</a>
   <h1>Privacyverklaring</h1>
-  <p class="datum">Dexarium · laatst bijgewerkt: 21 juli 2026</p>
+  <p class="datum">Dexarium · laatst bijgewerkt: 26 juli 2026</p>
 
-  <div class="kern"><p>De korte versie: Dexarium verzamelt géén persoonsgegevens. Je collectie staat alleen op jouw toestel. Er is geen account, geen cloud en geen tracking.</p></div>
+  <div class="kern"><p>De korte versie: Dexarium werkt standaard volledig lokaal, zonder account en zonder tracking. Alleen als je zélf kiest voor de optionele cloudback-up (Pro), bewaren we je e-mailadres en je verzameling — versleuteld opgeslagen binnen de EU, voor niemand anders toegankelijk, en op elk moment door jou in de app te verwijderen.</p></div>
 
-  <h2>Welke gegevens verwerkt Dexarium?</h2>
-  <p>Alles wat je in de app invoert — objecten, foto's, prijzen, notities, instellingen — wordt uitsluitend <strong>lokaal op je toestel</strong> opgeslagen. Deze gegevens verlaten je toestel niet en zijn voor ons (Vosko-apps) onzichtbaar en ontoegankelijk.</p>
+  <h2>Standaard: alles lokaal</h2>
+  <p>Alles wat je in de app invoert — objecten, foto's, prijzen, notities, instellingen — wordt <strong>lokaal op je toestel</strong> opgeslagen. Zonder account verlaten deze gegevens je toestel niet en zijn ze voor ons (Vosko-apps) onzichtbaar en ontoegankelijk. Een account is nergens voor nodig, behalve voor de cloudback-up hieronder.</p>
 
-  <h2>Wat verstuurt de app wél via internet?</h2>
+  <h2>Optioneel: cloudback-up (Pro)</h2>
+  <p>Kies je ervoor een account te koppelen, dan verwerken we:</p>
   <ul>
-    <li><strong>Kaartafbeeldingen en marktprijzen</strong> — de app haalt publieke setgegevens, voorbeeldafbeeldingen en indicatieve marktprijzen op bij open databronnen (TCGdex, YGOPRODeck, Scryfall, Lorcast, OPTCGAPI). Daarbij wordt alleen opgevraagd welke kaart of set het betreft; er wordt <strong>niets over jouw collectie meegestuurd</strong>. Deze functies werken ook zonder internet (met eerder opgehaalde gegevens).</li>
-    <li><strong>Aankopen</strong> — de eenmalige Pro-aankoop verloopt volledig via Apple App Store of Google Play. Wij ontvangen daarbij geen persoonsgegevens.</li>
+    <li><strong>Je e-mailadres</strong> — uitsluitend om je te laten inloggen (met een eenmalige code; er bestaat geen wachtwoord). We gebruiken het niet voor nieuwsbrieven of marketing en delen het met niemand.</li>
+    <li><strong>Je verzameling</strong> — de objecten die je uploadt (kaartgegevens, aantallen, condities, waardes, notities) en je eigen foto's (verkleind). Doel: back-up, zodat je je verzameling op een ander toestel kunt terugzetten.</li>
+  </ul>
+  <p>Deze gegevens staan bij onze verwerker <strong>Supabase</strong>, in een datacenter in <strong>Frankfurt (EU)</strong>, afgeschermd zodat uitsluitend jouw eigen account erbij kan. Wij kijken niet in je verzameling en verkopen of delen niets. Grondslag: uitvoering van de dienst waar je zelf om vraagt (art. 6 lid 1 sub b AVG).</p>
+
+  <h2>Bewaartermijn en verwijderen</h2>
+  <p>Je clouddata blijft bewaard zolang je account bestaat. Verwijderen doe je zelf, direct in de app: <strong>Instellingen → Cloudback-up → Account verwijderen</strong>. Daarmee worden je account, je geüploade verzameling en je foto's definitief en onomkeerbaar gewist. Een mail naar ons sturen mag ook, dan doen wij het.</p>
+
+  <h2>Wat verstuurt de app verder via internet?</h2>
+  <ul>
+    <li><strong>Kaartafbeeldingen en marktprijzen</strong> — de app haalt publieke setgegevens, voorbeeldafbeeldingen en indicatieve marktprijzen op bij open databronnen (o.a. TCGdex, YGOPRODeck, Scryfall, Lorcast, OPTCGAPI, TCGCSV). Daarbij wordt alleen opgevraagd welke kaart of set het betreft; er wordt <strong>niets over jouw collectie meegestuurd</strong>.</li>
+    <li><strong>Aankopen</strong> — abonnementen verlopen volledig via Apple App Store of Google Play. Wij ontvangen daarbij geen betaalgegevens.</li>
   </ul>
 
   <h2>Wat doet Dexarium niet?</h2>
   <ul>
-    <li>Geen account of registratie</li>
+    <li>Geen verplicht account — lokaal gebruik blijft altijd volledig werken</li>
     <li>Geen analytics of tracking</li>
     <li>Geen advertenties</li>
-    <li>Geen verkoop of deling van gegevens (er valt niets te delen)</li>
+    <li>Geen verkoop of deling van gegevens</li>
   </ul>
 
-  <h2>Backups</h2>
-  <p>Backups maak je zelf, vanuit de app, als bestand. Jij bepaalt waar dat bestand heen gaat (bijv. je eigen cloudopslag). Wij hebben daar geen toegang toe.</p>
+  <h2>Lokale backups</h2>
+  <p>Naast (of in plaats van) de cloud kun je altijd zelf een backup-bestand maken vanuit de app — gratis, voor iedereen. Jij bepaalt waar dat bestand heen gaat (bijv. je eigen cloudopslag). Wij hebben daar geen toegang toe.</p>
 
   <h2>Jouw rechten</h2>
-  <p>Omdat wij geen gegevens over je verwerken, is er niets om in te zien, te corrigeren of te verwijderen aan onze kant. Alles wissen kan altijd via Instellingen → Alles wissen, of door de app te verwijderen.</p>
+  <p>Gebruik je de cloudback-up, dan heb je op grond van de AVG recht op inzage, correctie, verwijdering en overdraagbaarheid van je gegevens. Inzien en meenemen kan altijd via de app (terugzetten of exporteren als bestand); verwijderen via Account verwijderen. Kom je er niet uit, mail ons. Klachten kun je daarnaast melden bij de Autoriteit Persoonsgegevens.</p>
 
   <h2>Contact</h2>
   <p>Vragen? Mail naar <a href="mailto:info@dexarium.com">info@dexarium.com</a>.<br>Dexarium is een app van Vosko-apps · KvK 42105371 · Nederland.</p>
